@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>翠翠小精靈的數學空間</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Noto+Sans+TC:wght@400;700&display=swap');
+        body { font-family: 'Noto Sans TC', sans-serif; }
+        h1, h2, .font-cute { font-family: 'Fredoka', 'Noto Sans TC', sans-serif; }
+        
+        .fade-in { animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .pop-in { animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .bounce { animation: bounce 1s infinite; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+        @keyframes bounce { 0%, 100% { transform: translateY(-5%); } 50% { transform: translateY(0); } }
+        
+        .number-line-canvas { width: 100%; height: 140px; border-radius: 12px; background-color: #fffbeb; border: 2px solid #fcd34d; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); }
+        
+        .level-grid::-webkit-scrollbar { width: 8px; }
+        .level-grid::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        .level-grid::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+        
+        .btn-game { 
+            transition: all 0.2s; 
+            box-shadow: 0 4px 0 rgba(0,0,0,0.1); 
+        }
+        .btn-game:active { 
+            transform: translateY(4px); 
+            box-shadow: 0 0 0 rgba(0,0,0,0.1); 
+        }
+        .medal-badge {
+            position: absolute; top: -10px; right: -10px; font-size: 2rem; 
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+    </style>
+</head>
+<body class="bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-amber-50 min-h-screen flex flex-col items-center p-4">
+
+    <!-- Header Area -->
+    <header class="w-full max-w-4xl text-center mb-8 fade-in">
+        <div class="inline-block bg-white p-4 rounded-3xl shadow-lg border-4 border-emerald-400 transform -rotate-1">
+            <h1 class="text-4xl md:text-5xl font-bold text-emerald-600 mb-1 tracking-wider drop-shadow-sm">
+                🌿 翠翠小精靈的數學空間
+            </h1>
+            <p class="text-lg text-emerald-500 font-bold font-cute bg-emerald-100 inline-block px-4 py-1 rounded-full">
+                ✨ 正負數加減的練功區 ✨
+            </p>
+        </div>
+    </header>
+
+    <div class="w-full max-w-4xl relative">
+        
+        <!-- Menu / Level Selection Screen -->
+        <div id="menuScreen" class="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl p-6 border-4 border-white fade-in">
+            <h2 class="text-2xl font-bold text-gray-700 mb-6 text-center flex items-center justify-center gap-2">
+                <span class="bg-orange-400 text-white w-8 h-8 rounded-full inline-flex items-center justify-center text-sm">1</span>
+                請選擇挑戰關卡
+            </h2>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 level-grid p-2">
+                
+                <!-- Level Buttons -->
+                <button id="lvlBtn_1" onclick="selectLevel(1)" class="relative btn-game bg-white border-2 border-green-200 hover:bg-green-50 hover:border-green-400 p-4 rounded-2xl text-left group">
+                    <div class="text-xs font-bold text-green-500 mb-1">LEVEL 1</div>
+                    <div class="font-bold text-gray-700 text-lg group-hover:text-green-700">正數 + 正數</div>
+                    <div class="text-gray-400 text-sm mt-1">簡單的加法</div>
+                </button>
+
+                <button id="lvlBtn_2" onclick="selectLevel(2)" class="relative btn-game bg-white border-2 border-blue-200 hover:bg-blue-50 hover:border-blue-400 p-4 rounded-2xl text-left group">
+                    <div class="text-xs font-bold text-blue-500 mb-1">LEVEL 2</div>
+                    <div class="font-bold text-gray-700 text-lg group-hover:text-blue-700">負數 + 負數</div>
+                    <div class="text-gray-400 text-sm mt-1">越欠越多錢</div>
+                </button>
+
+                <button id="lvlBtn_3" onclick="selectLevel(3)" class="relative btn-game bg-white border-2 border-orange-200 hover:bg-orange-50 hover:border-orange-400 p-4 rounded-2xl text-left group">
+                    <div class="text-xs font-bold text-orange-500 mb-1">LEVEL 3</div>
+                    <div class="font-bold text-gray-700 text-lg group-hover:text-orange-700">正數 + 負數</div>
+                    <div class="text-gray-400 text-sm mt-1">正多負少 (|a| > |b|)</div>
+                </button>
+
+                <button id="lvlBtn_4" onclick="selectLevel(4)" class="relative btn-game bg-white border-2 border-orange-200 hover:bg-orange-50 hover:border-orange-400 p-4 rounded-2xl text-left group">
+                    <div class="text-xs font-bold text-orange-500 mb-1">LEVEL 4</div>
+                    <div class="font-bold text-gray-700 text-lg group-hover:text-orange-700">正數 + 負數</div>
+                    <div class="text-gray-400 text-sm mt-1">正少負多 (|a| < |b|)</div>
+                </button>
+
+                <button id="lvlBtn_5" onclick="selectLevel(5)" class="relative btn-game bg-white border-2 border-yellow-200 hover:bg-yellow-50 hover:border-yellow-400 p-4 rounded-2xl text-left group">
+                    <div class="text-xs font-bold text-yellow-600 mb-1">LEVEL 5</div>
+                    <div class="font-bold text-gray-700 text-lg group-hover:text-yellow-700">負數 + 正數</div>
+                    <div class="text-gray-400 text-sm mt-1">負多正少 (|a| > |b|)</div>
+                </button>
+
+                <button id="lvlBtn_6" onclick="selectLevel(6)" class="relative btn-game bg-white border-2 border-yellow-200 hover:bg-yellow-50 hover:border-yellow-400 p-4 rounded-2xl text-left group">
+                    <div class="text-xs font-bold text-yellow-600 mb-1">LEVEL 6</div>
+                    <div class="font-bold text-gray-700 text-lg group-hover:text-yellow-700">負數 + 正數</div>
+                    <div class="text-gray-400 text-sm mt-1">負少正多 (|a| < |b|)</div>
+                </button>
+
+                <button id="lvlBtn_7" onclick="selectLevel(7)" class="relative btn-game bg-white border-2 border-pink-200 hover:bg-pink-50 hover:border-pink-400 p-4 rounded-2xl text-left group">
+                    <div class="text-xs font-bold text-pink-500 mb-1">LEVEL 7</div>
+                    <div class="font-bold text-gray-700 text-lg group-hover:text-pink-700">正數 - 負數</div>
+                    <div class="text-gray-400 text-sm mt-1">負負得正 (|a| > |b|)</div>
+                </button>
+
+                <button id="lvlBtn_8" onclick="selectLevel(8)" class="relative btn-game bg-white border-2 border-pink-200 hover:bg-pink-50 hover:border-pink-400 p-4 rounded-2xl text-left group">
+                    <div class="text-xs font-bold text-pink-500 mb-1">LEVEL 8</div>
+                    <div class="font-bold text-gray-700 text-lg group-hover:text-pink-700">正數 - 負數</div>
+                    <div class="text-gray-400 text-sm mt-1">全部變正 (|a| < |b|)</div>
+                </button>
+
+                <button id="lvlBtn_9" onclick="selectLevel(9)" class="relative btn-game bg-white border-2 border-red-200 hover:bg-red-50 hover:border-red-400 p-4 rounded-2xl text-left group">
+                    <div class="text-xs font-bold text-red-500 mb-1">LEVEL 9</div>
+                    <div class="font-bold text-gray-700 text-lg group-hover:text-red-700">負數 - 正數</div>
+                    <div class="text-gray-400 text-sm mt-1">往左邊走 (|a| > |b|)</div>
+                </button>
+
+                <button id="lvlBtn_10" onclick="selectLevel(10)" class="relative btn-game bg-white border-2 border-red-200 hover:bg-red-50 hover:border-red-400 p-4 rounded-2xl text-left group">
+                    <div class="text-xs font-bold text-red-500 mb-1">LEVEL 10</div>
+                    <div class="font-bold text-gray-700 text-lg group-hover:text-red-700">負數 - 正數</div>
+                    <div class="text-gray-400 text-sm mt-1">一定負數 (|a| < |b|)</div>
+                </button>
+
+                 <!-- Special Random Button (Moved to bottom) -->
+                 <button id="lvlBtn_0" onclick="selectLevel(0)" class="relative btn-game bg-gradient-to-br from-indigo-500 to-purple-600 text-white p-4 rounded-2xl flex flex-col items-center justify-center gap-2 min-h-[120px] hover:brightness-110 col-span-1 sm:col-span-2 md:col-span-3">
+                    <span class="text-3xl">🎲</span>
+                    <span class="font-bold text-xl">綜合大挑戰</span>
+                    <span class="text-indigo-200 text-sm">隨機出現所有類型的題目</span>
+                </button>
+            </div>
+            
+             <!-- Stats in Menu -->
+             <div class="mt-8 pt-6 border-t border-gray-100 flex justify-center gap-8 text-gray-500 font-bold">
+                 <div class="flex flex-col items-center">
+                     <span class="text-xs uppercase tracking-widest text-gray-400">總答對</span>
+                     <span class="text-2xl text-emerald-500" id="totalCorrect">0</span>
+                 </div>
+                 <div class="flex flex-col items-center">
+                     <span class="text-xs uppercase tracking-widest text-gray-400">本次連勝紀錄</span>
+                     <span class="text-2xl text-orange-500" id="maxStreak">0</span>
+                 </div>
+             </div>
+        </div>
+
+        <!-- Game Screen (Initially Hidden) -->
+        <div id="gameScreen" class="hidden bg-white/95 backdrop-blur rounded-3xl shadow-2xl overflow-hidden border-4 border-emerald-100 pop-in relative">
+            
+            <!-- Top Bar -->
+            <div class="bg-emerald-50 p-4 flex justify-between items-center border-b border-emerald-100">
+                <button onclick="showMenu()" class="text-emerald-600 hover:bg-emerald-100 px-4 py-2 rounded-xl font-bold transition-colors flex items-center gap-2">
+                    <span>⬅</span> 選單
+                </button>
+                <div class="font-bold text-emerald-800" id="currentLevelTitle">綜合挑戰</div>
+                <div class="bg-white px-4 py-1 rounded-full shadow-sm border border-emerald-100 text-orange-500 font-bold flex gap-2">
+                    🔥 <span id="gameStreak">0</span> <span class="text-gray-300">/ 5</span>
+                </div>
+            </div>
+
+            <!-- Game Area -->
+            <div class="p-6 md:p-10 text-center">
+                
+                <div class="mb-10 relative">
+                    <div class="text-6xl md:text-7xl font-bold text-gray-800 font-mono tracking-wider drop-shadow-sm" id="problemText">
+                        Preparing...
+                    </div>
+                </div>
+
+                <!-- Canvas -->
+                <div class="relative mb-8">
+                     <canvas id="numberLine" class="number-line-canvas hidden opacity-0 transition-opacity duration-500"></canvas>
+                </div>
+
+                <!-- Input Area -->
+                <div class="flex justify-center gap-3 mb-8">
+                    <input type="number" id="userAnswer" placeholder="?" 
+                        class="w-32 md:w-48 text-center text-3xl font-bold p-4 border-4 border-gray-200 rounded-2xl focus:border-emerald-400 focus:outline-none focus:ring-4 focus:ring-emerald-100 transition-all text-gray-700 shadow-inner"
+                        onkeydown="if(event.key === 'Enter') checkAnswer()">
+                    <button id="actionBtn" onclick="checkAnswer()" class="btn-game bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-8 rounded-2xl text-2xl shadow-emerald-200">
+                        GO!
+                    </button>
+                </div>
+
+                <!-- Feedback Area -->
+                <div id="feedback" class="hidden rounded-2xl p-6 mb-2 text-left transform transition-all duration-300">
+                    <div class="flex items-start gap-4">
+                        <div id="feedbackIcon" class="text-4xl"></div>
+                        <div>
+                            <h3 id="feedbackTitle" class="font-bold text-xl mb-2"></h3>
+                            <p id="feedbackText" class="text-gray-700 text-lg leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="nextBtn" onclick="nextProblem()" class="hidden w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-4 rounded-xl text-xl mt-4 btn-game shadow-lg">
+                    下一題 ➔
+                </button>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Level Clear -->
+    <div id="clearModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+        <div class="bg-white p-8 rounded-3xl shadow-2xl max-w-sm text-center border-4 border-yellow-400 pop-in">
+            <div class="text-6xl mb-4 bounce">🏅</div>
+            <h2 class="text-3xl font-bold text-yellow-600 mb-2">恭喜過關！</h2>
+            <p class="text-gray-600 mb-6 text-lg">太厲害了！你已經連續答對 5 題！<br>獲得一枚榮譽勳章！</p>
+            <div class="flex gap-4 justify-center">
+                <button onclick="closeModalAndMenu()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-3 px-6 rounded-xl">回選單</button>
+                <button onclick="closeModalAndStay()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-6 rounded-xl">繼續挑戰</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let currentProblem = {};
+        let stats = { correct: 0, wrong: 0, streak: 0 };
+        let clearedLevels = new Set(); // Stores IDs of cleared levels (e.g., 1, 2, 0)
+        let selectedType = 0;
+        let isAnswering = true;
+        let attemptCount = 0; // Tracks attempts for current problem
+
+        // Elements
+        const elMenuScreen = document.getElementById('menuScreen');
+        const elGameScreen = document.getElementById('gameScreen');
+        const elProblemText = document.getElementById('problemText');
+        const elUserAnswer = document.getElementById('userAnswer');
+        const elActionBtn = document.getElementById('actionBtn');
+        const elFeedback = document.getElementById('feedback');
+        const elFeedbackIcon = document.getElementById('feedbackIcon');
+        const elFeedbackTitle = document.getElementById('feedbackTitle');
+        const elFeedbackText = document.getElementById('feedbackText');
+        const elNextBtn = document.getElementById('nextBtn');
+        const elCanvas = document.getElementById('numberLine');
+        const elLevelTitle = document.getElementById('currentLevelTitle');
+        const elTotalCorrect = document.getElementById('totalCorrect');
+        const elMaxStreak = document.getElementById('maxStreak');
+        const elGameStreak = document.getElementById('gameStreak');
+        const elClearModal = document.getElementById('clearModal');
+
+        const levelNames = [
+            "綜合大挑戰",
+            "Level 1: 正數 + 正數",
+            "Level 2: 負數 + 負數",
+            "Level 3: 正數 + 負數 (正多)",
+            "Level 4: 正數 + 負數 (負多)",
+            "Level 5: 負數 + 正數 (負多)",
+            "Level 6: 負數 + 正數 (正多)",
+            "Level 7: 正數 - 負數 (正多)",
+            "Level 8: 正數 - 負數 (負多)",
+            "Level 9: 負數 - 正數 (負多)",
+            "Level 10: 負數 - 正數 (負少)"
+        ];
+
+        function selectLevel(type) {
+            selectedType = type;
+            elMenuScreen.classList.add('hidden');
+            elGameScreen.classList.remove('hidden');
+            elLevelTitle.innerText = levelNames[type];
+            stats.streak = 0; // Reset streak for new session
+            updateStatsUI();
+            nextProblem();
+        }
+
+        function showMenu() {
+            elGameScreen.classList.add('hidden');
+            elMenuScreen.classList.remove('hidden');
+            updateStatsUI();
+            renderBadges();
+        }
+
+        function renderBadges() {
+            // Remove old badges
+            document.querySelectorAll('.medal-badge').forEach(e => e.remove());
+            // Add new badges
+            clearedLevels.forEach(lvl => {
+                const btn = document.getElementById(`lvlBtn_${lvl}`);
+                if (btn) {
+                    const badge = document.createElement('div');
+                    badge.className = 'medal-badge';
+                    badge.innerText = '🏅';
+                    btn.appendChild(badge);
+                    btn.classList.add('border-yellow-400'); // Highlight border
+                }
+            });
+        }
+
+        function closeModalAndMenu() {
+            elClearModal.classList.add('hidden');
+            showMenu();
+        }
+
+        function closeModalAndStay() {
+            elClearModal.classList.add('hidden');
+            nextProblem();
+        }
+
+        function rnd(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function fmt(n) {
+            return n < 0 ? `(${n})` : `${n}`;
+        }
+
+        function generateProblem() {
+            let type = selectedType;
+            if (type === 0) type = rnd(1, 10);
+
+            let a, b, op, ans, displayStr, explanation, simpleHint;
+            let absA, absB;
+
+            switch(type) {
+                case 1: 
+                    a = rnd(1, 50); b = rnd(1, 50); op = '+'; ans = a + b; 
+                    simpleHint = "兩個都是正數，直接加起來就好囉！";
+                    explanation = "兩個都是正數，直接相加，結果變更大。"; 
+                    break;
+                case 2: 
+                    a = -rnd(1, 50); b = -rnd(1, 50); op = '+'; ans = a + b; 
+                    simpleHint = "兩個都是負數，就像欠錢再欠錢，會更負喔！";
+                    explanation = "兩個都是負數，就像欠錢再欠錢，越欠越多，一定是負的。"; 
+                    break;
+                case 3: 
+                    absA = rnd(2, 50); absB = rnd(1, absA - 1); a = absA; b = -absB; op = '+'; ans = a + b; 
+                    simpleHint = "正數的力量比較大，結果會是正的喔。";
+                    explanation = "正數的絕對值比較大，抵銷掉負數後，結果還是正的。"; 
+                    break;
+                case 4: 
+                    absB = rnd(2, 50); absA = rnd(1, absB - 1); a = absA; b = -absB; op = '+'; ans = a + b; 
+                    simpleHint = "負數的力量比較大，結果會是負的喔。";
+                    explanation = "負數的絕對值比較大，把正數抵銷光了，結果變成負的。"; 
+                    break;
+                case 5: 
+                    absA = rnd(2, 50); absB = rnd(1, absA - 1); a = -absA; b = absB; op = '+'; ans = a + b; 
+                    simpleHint = "負數的力量比較大，結果會是負的喔。";
+                    explanation = "一開始負的比較多，加上正數還不夠還，所以還是負的。"; 
+                    break;
+                case 6: 
+                    absB = rnd(2, 50); absA = rnd(1, absB - 1); a = -absA; b = absB; op = '+'; ans = a + b; 
+                    simpleHint = "正數的力量比較大，結果會是正的喔。";
+                    explanation = "正數絕對值比較大，足夠把負數全部抵銷掉，結果變成正的。"; 
+                    break;
+                case 7: 
+                    absA = rnd(2, 50); absB = rnd(1, absA - 1); a = absA; b = -absB; op = '-'; ans = a - b; 
+                    simpleHint = "記得口訣：減負數等於加正數！";
+                    explanation = "「減掉負數」就像「拿掉欠條」，等於賺到了！所以變成加法 (正 + 正)。"; 
+                    break;
+                case 8: 
+                    absB = rnd(2, 50); absA = rnd(1, absB - 1); a = absA; b = -absB; op = '-'; ans = a - b; 
+                    simpleHint = "記得口訣：減負數等於加正數！";
+                    explanation = "「減掉負數」等於「加上正數」。變成正加正，結果超級正！"; 
+                    break;
+                case 9: 
+                    absA = rnd(2, 50); absB = rnd(1, absA - 1); a = -absA; b = absB; op = '-'; ans = a - b; 
+                    simpleHint = "本來就是負的，還減？會往左邊走，變得更負喔。";
+                    explanation = "負數再減去正數，會一直往數線左邊走，數字會疊加但符號是負的。"; 
+                    break;
+                case 10: 
+                    absB = rnd(2, 50); absA = rnd(1, absB - 1); a = -absA; b = absB; op = '-'; ans = a - b; 
+                    simpleHint = "一直往左邊走，結果一定是負的。";
+                    explanation = "負數再減去正數，繼續往左邊走，結果一定是負的。"; 
+                    break;
+            }
+
+            displayStr = `${fmt(a)} ${op} ${fmt(b)}`;
+            
+            return { a, b, op, ans, displayStr, explanation, simpleHint, type };
+        }
+
+        function nextProblem() {
+            currentProblem = generateProblem();
+            attemptCount = 0; // Reset attempts
+            
+            elProblemText.innerText = currentProblem.displayStr;
+            elUserAnswer.value = '';
+            elUserAnswer.disabled = false;
+            elUserAnswer.focus();
+            
+            // Reset UI
+            elFeedback.className = 'hidden';
+            elNextBtn.classList.add('hidden');
+            elCanvas.classList.add('hidden');
+            elCanvas.classList.remove('opacity-100');
+            elActionBtn.classList.remove('hidden');
+            elUserAnswer.classList.remove('bg-gray-100');
+            
+            isAnswering = true;
+        }
+
+        function checkAnswer() {
+            if (!isAnswering) return;
+            const inputVal = elUserAnswer.value.trim();
+            if (inputVal === '') return;
+
+            const userAns = parseInt(inputVal);
+            const isCorrect = userAns === currentProblem.ans;
+
+            if (isCorrect) {
+                // Correct
+                isAnswering = false; // Stop further input
+                stats.correct++;
+                stats.streak++;
+                elUserAnswer.disabled = true;
+                elActionBtn.classList.add('hidden');
+                elNextBtn.classList.remove('hidden');
+                
+                // Show Visualization
+                elCanvas.classList.remove('hidden');
+                setTimeout(() => {
+                    elCanvas.classList.add('opacity-100');
+                    drawNumberLine(currentProblem);
+                }, 50);
+
+                elFeedback.classList.remove('hidden');
+                elFeedback.className = "bg-green-50 border-2 border-green-200 rounded-2xl p-6 mb-2 text-left transform transition-all duration-300 pop-in";
+                elFeedbackIcon.innerText = "🎉";
+                elFeedbackTitle.innerText = "太棒了！答對囉！";
+                elFeedbackTitle.className = "font-bold text-xl mb-1 text-green-700";
+                elFeedbackText.innerText = `答案就是 ${currentProblem.ans}。`;
+                
+                // Check for Level Clear (Streak reaches 5)
+                if (stats.streak === 5) {
+                    if (!clearedLevels.has(selectedType)) {
+                        clearedLevels.add(selectedType);
+                        // Show modal after a brief delay
+                        setTimeout(() => {
+                            elClearModal.classList.remove('hidden');
+                        }, 800);
+                    }
+                }
+
+            } else {
+                // Wrong
+                attemptCount++;
+                stats.streak = 0; // Reset streak on wrong
+                stats.wrong++;
+
+                elFeedback.classList.remove('hidden');
+                elFeedbackIcon.innerText = "💡";
+
+                if (attemptCount === 1) {
+                    // First Wrong Attempt: Hint only
+                    // DO NOT disable input, user can retry
+                    elUserAnswer.value = ''; // Clear wrong answer
+                    elUserAnswer.focus();
+                    
+                    elFeedback.className = "bg-yellow-50 border-2 border-yellow-200 rounded-2xl p-6 mb-2 text-left transform transition-all duration-300 pop-in";
+                    elFeedbackTitle.innerText = "不對喔，再試一次！";
+                    elFeedbackTitle.className = "font-bold text-xl mb-1 text-yellow-700";
+                    elFeedbackText.innerText = `提示：${currentProblem.simpleHint}`;
+                    
+                } else {
+                    // Second Wrong Attempt: Show Answer
+                    isAnswering = false;
+                    elUserAnswer.disabled = true;
+                    elActionBtn.classList.add('hidden');
+                    elNextBtn.classList.remove('hidden');
+                    
+                    // Show Visualization
+                    elCanvas.classList.remove('hidden');
+                    setTimeout(() => {
+                        elCanvas.classList.add('opacity-100');
+                        drawNumberLine(currentProblem);
+                    }, 50);
+
+                    elFeedback.className = "bg-red-50 border-2 border-red-200 rounded-2xl p-6 mb-2 text-left transform transition-all duration-300 pop-in";
+                    elFeedbackTitle.innerText = "沒關係，看這裡：";
+                    elFeedbackTitle.className = "font-bold text-xl mb-1 text-red-700";
+                    
+                    let mathStep = "";
+                    if (currentProblem.op === '-') {
+                        if (currentProblem.b < 0) {
+                            mathStep = `\n訣竅：減負數 = 加正數 ( ${currentProblem.a} + ${Math.abs(currentProblem.b)} )`;
+                        }
+                    }
+                    elFeedbackText.innerText = `正確答案是 ${currentProblem.ans}。\n小精靈解析：${currentProblem.explanation}${mathStep}`;
+                }
+            }
+            updateStatsUI();
+        }
+
+        function updateStatsUI() {
+            elTotalCorrect.innerText = stats.correct;
+            elGameStreak.innerText = stats.streak;
+            elMaxStreak.innerText = Math.max(parseInt(elMaxStreak.innerText), stats.streak);
+        }
+
+        // --- Visualization Logic ---
+        function drawNumberLine(prob) {
+            const canvas = elCanvas;
+            const ctx = canvas.getContext('2d');
+            
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+            
+            const width = rect.width;
+            const height = rect.height;
+
+            ctx.clearRect(0, 0, width, height);
+
+            let nums = [0, prob.a, prob.ans];
+            let minVal = Math.min(...nums) - 5;
+            let maxVal = Math.max(...nums) + 5;
+            let range = maxVal - minVal;
+            if (range < 20) range = 20;
+
+            const paddingX = 40;
+            const drawWidth = width - paddingX * 2;
+            
+            function valToX(val) {
+                return paddingX + ((val - minVal) / range) * drawWidth;
+            }
+
+            const yAxis = height / 2 + 15;
+
+            // Base Line
+            ctx.beginPath();
+            ctx.strokeStyle = '#d97706'; 
+            ctx.lineWidth = 2;
+            ctx.moveTo(paddingX, yAxis);
+            ctx.lineTo(width - paddingX, yAxis);
+            ctx.stroke();
+
+            ctx.font = 'bold 13px "Noto Sans TC"';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#78350f'; 
+
+            function drawTick(val, isMajor) {
+                let x = valToX(val);
+                ctx.beginPath();
+                ctx.moveTo(x, yAxis - 6);
+                ctx.lineTo(x, yAxis + 6);
+                ctx.strokeStyle = isMajor ? '#78350f' : '#d4d4d4';
+                ctx.lineWidth = isMajor ? 2.5 : 1;
+                ctx.stroke();
+                
+                if (isMajor) {
+                    ctx.fillText(val, x, yAxis + 24);
+                }
+            }
+
+            drawTick(0, true);
+            drawTick(prob.a, true);
+            drawTick(prob.ans, true);
+
+            let step = range > 60 ? 10 : 5;
+            let startTick = Math.ceil(minVal / step) * step;
+            for(let i = startTick; i <= maxVal; i += step) {
+                if (i !== 0 && i !== prob.a && i !== prob.ans) drawTick(i, false);
+            }
+
+            drawArrow(0, prob.a, yAxis - 15, '#0ea5e9', `${prob.a}`);
+
+            let move = (prob.op === '+') ? prob.b : -prob.b;
+            let moveColor = move >= 0 ? '#10b981' : '#f43f5e'; 
+            let moveText = (move > 0 ? `+${move}` : `${move}`);
+            
+            drawArrow(prob.a, prob.ans, yAxis - 40, moveColor, moveText);
+
+            function drawArrow(from, to, y, color, label) {
+                let x1 = valToX(from);
+                let x2 = valToX(to);
+                if (Math.abs(x2 - x1) < 2) return;
+
+                ctx.beginPath();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 3;
+                ctx.lineCap = "round";
+                ctx.moveTo(x1, y);
+                ctx.lineTo(x2, y);
+                ctx.stroke();
+
+                let headLen = 8;
+                let angle = Math.atan2(0, x2 - x1);
+                ctx.beginPath();
+                ctx.fillStyle = color;
+                ctx.moveTo(x2, y);
+                ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y - headLen * Math.sin(angle - Math.PI / 6));
+                ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y + headLen * Math.sin(angle + Math.PI / 6));
+                ctx.fill();
+
+                ctx.fillStyle = color;
+                ctx.font = 'bold 14px "Fredoka"';
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#fff';
+                ctx.strokeText(label, (x1 + x2) / 2, y - 8);
+                ctx.fillText(label, (x1 + x2) / 2, y - 8);
+
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1;
+                ctx.globalAlpha = 0.4;
+                ctx.moveTo(x2, y);
+                ctx.lineTo(x2, yAxis);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.globalAlpha = 1.0;
+            }
+        }
+    </script>
+</body>
+</html>
